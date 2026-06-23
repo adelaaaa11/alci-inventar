@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 
+import { supabase } from "../lib/supabase";
+
+
+
 export default function Home() {
   const [produktet, setProduktet] = useState<any[]>([]);
   useEffect(() => {
@@ -52,75 +56,141 @@ const [fotoRe, setFotoRe] = useState("");
 const [kerkimi, setKerkimi] = useState("");
 const [filtri, setFiltri] = useState("Të gjitha");
 
-const shtoProdukt = () => {
+
+useEffect(() => {
+  const ngarkoProduktet = async () => {
+    const { data, error } = await supabase
+      .from("produktet")
+      .select("*")
+      .order("id");
+
+    console.log("DATA:", data);
+    console.log("ERROR:", error);
+
+    if (!error && data) {
+      setProduktet(data);
+    }
+  };
+
+  ngarkoProduktet();
+}, []);
+
+const shtoProdukt = async () => {
   if (!emriRi.trim()) return;
 
-const produktIRi = {
-  id: Date.now(),
-  emri: emriRi,
-  kategori: kategoriaRe,
-  stok: Number(stokuRi) || 0,
-  foto: fotoRe,
-  njesia:
-    kategoriaRe === "Bojra"
-      ? "ml"
-      : kategoriaRe === "Allçi"
-      ? "kg"
-      : "copë",
-};
+  const produktIRi = {
+    emri: emriRi,
+    kategori: kategoriaRe,
+    stok: Number(stokuRi) || 0,
+    foto: fotoRe,
+    njesia:
+      kategoriaRe === "Bojra"
+        ? "ml"
+        : kategoriaRe === "Allçi"
+        ? "kg"
+        : "copë",
+  };
 
-  setProduktet([...produktet, produktIRi]);
+  const { data, error } = await supabase
+    .from("produktet")
+    .insert([produktIRi])
+    .select();
+
+  if (!error && data) {
+    setProduktet([...produktet, data[0]]);
+  }
 
   setEmriRi("");
   setStokuRi("");
   setFotoRe("");
 };
 
+const ndryshoStokun = async (
+  id: number,
+  vlera: number
+) => {
+  const produkti = produktet.find(
+    (p) => p.id === id
+  );
 
-  const ndryshoStokun = (id: number, vlera: number) => {
-    setProduktet((teDhenat) =>
-      teDhenat.map((p) =>
+  if (!produkti) return;
+
+  const stokuRi = Math.max(
+    0,
+    Number(produkti.stok) + vlera
+  );
+
+  const { error } = await supabase
+    .from("produktet")
+    .update({ stok: stokuRi })
+    .eq("id", id);
+
+  if (!error) {
+    setProduktet(
+      produktet.map((p) =>
         p.id === id
-          ? { ...p, stok: Math.max(0, p.stok + vlera) }
+          ? { ...p, stok: stokuRi }
           : p
       )
     );
-  };
-
-
-  const fshiProdukt = (id: number) => {
-  if (!confirm("A je i sigurt?")) return;
-
-  setProduktet(
-    produktet.filter((p) => p.id !== id)
-  );
+  }
 };
 
-const ndryshoEmrin = (id: number) => {
+
+const fshiProdukt = async (id: number) => {
+  if (!confirm("A je i sigurt?")) return;
+
+  const { error } = await supabase
+    .from("produktet")
+    .delete()
+    .eq("id", id);
+
+  if (!error) {
+    setProduktet(
+      produktet.filter((p) => p.id !== id)
+    );
+  }
+};
+
+const ndryshoEmrin = async (id: number) => {
   const emriRi = prompt("Shkruaj emrin e ri");
 
   if (!emriRi) return;
 
-  setProduktet(
-    produktet.map((p) =>
-      p.id === id
-        ? { ...p, emri: emriRi }
-        : p
-    )
-  );
+  const { error } = await supabase
+    .from("produktet")
+    .update({ emri: emriRi })
+    .eq("id", id);
+
+  if (!error) {
+    setProduktet(
+      produktet.map((p) =>
+        p.id === id
+          ? { ...p, emri: emriRi }
+          : p
+      )
+    );
+  }
 };
 
-const ndryshoFoton = (
+const ndryshoFoton = async (
   id: number,
   foto: string
 ) => {
-  setProduktet(
-    produktet.map((p) =>
-      p.id === id
-        ? { ...p, foto }
-        : p
-    )
-  );
+  const { error } = await supabase
+    .from("produktet")
+    .update({ foto })
+    .eq("id", id);
+
+  if (!error) {
+    setProduktet(
+      produktet.map((p) =>
+        p.id === id
+          ? { ...p, foto }
+          : p
+      )
+    );
+  }
 };
 
   return (
