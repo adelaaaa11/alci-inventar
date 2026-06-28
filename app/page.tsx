@@ -8,46 +8,9 @@ import { supabase } from "../lib/supabase";
 
 export default function Home() {
   const [produktet, setProduktet] = useState<any[]>([]);
-  useEffect(() => {
-  const teRuajtura = localStorage.getItem("inventari");
 
-  if (teRuajtura) {
-    setProduktet(JSON.parse(teRuajtura));
-  } else {
-    setProduktet([
-      {
-        id: 1,
-        emri: "Allçi",
-        kategori: "Materiale",
-        stok: 25,
-        njesia: "kg",
-      },
-      {
-        id: 2,
-        emri: "Bojë e Zezë",
-        kategori: "Bojra",
-        stok: 120,
-        njesia: "ml",
-      },
-      {
-        id: 3,
-        emri: "Kuti 15x15",
-        kategori: "Kuti",
-        stok: 50,
-        njesia: "copë",
-      },
-    ]);
-  }
-}, []);
 
-useEffect(() => {
-  if (produktet.length > 0) {
-    localStorage.setItem(
-      "inventari",
-      JSON.stringify(produktet)
-    );
-  }
-}, [produktet]);
+
 const [emriRi, setEmriRi] = useState("");
 const [kategoriaRe, setKategoriaRe] = useState("Allçi");
 const [stokuRi, setStokuRi] = useState("");
