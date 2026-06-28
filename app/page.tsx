@@ -1,5 +1,11 @@
 "use client";
 
+import { Product } from "../types/product";
+
+import SearchBar from "../components/SearchBar";
+
+import CategoryFilter from "../components/CategoryFilter";
+
 import { useEffect, useState } from "react";
 
 import { supabase } from "../lib/supabase";
@@ -7,7 +13,7 @@ import { supabase } from "../lib/supabase";
 
 
 export default function Home() {
-  const [produktet, setProduktet] = useState<any[]>([]);
+  const [produktet, setProduktet] = useState<Product[]>([]);
 
 
 
@@ -161,36 +167,14 @@ const ndryshoFoton = async (
       <h1 className="text-4xl font-bold mb-6">
         Inventari i Booklandias
       </h1>
-      <input
-  type="text"
-  placeholder="🔍 Kërko produkt..."
+      <SearchBar
   value={kerkimi}
-  onChange={(e) => setKerkimi(e.target.value)}
-  className="border p-3 rounded w-full mb-6"
+  onChange={setKerkimi}
 />
-<div className="flex flex-wrap gap-2 mb-6">
-  {[
-    "Të gjitha",
-    "Allçi",
-    "Bojra",
-    "Kuti",
-    "Qese",
-    "Stickera",
-    "Figurina",
-  ].map((kat) => (
-    <button
-      key={kat}
-      onClick={() => setFiltri(kat)}
-      className={`px-3 py-2 rounded ${
-        filtri === kat
-          ? "bg-blue-600 text-white"
-          : "bg-gray-200"
-      }`}
-    >
-      {kat}
-    </button>
-  ))}
-</div>
+<CategoryFilter
+  selected={filtri}
+  onSelect={setFiltri}
+/>
 
 
       <div className="bg-white rounded-xl shadow p-4 mb-6">
